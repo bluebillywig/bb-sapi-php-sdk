@@ -101,8 +101,8 @@ class Playlist extends Entity implements Listable, Gettable, Creatable, Updatabl
     /**
      * Update a Playlist by its ID and return a promise.
      *
-     * SAPI does not keep every field that is left out: send status, cat and, for a static
-     * playlist, listtype and items with every update (see the README).
+     * SAPI does not keep every field that is left out: send at least listtype, status, cat and
+     * the contents (items or the query) with every update (see the README).
      *
      * @param int|string $id The ID of the Playlist.
      * @param array{
