@@ -89,9 +89,26 @@ class PlaylistTest extends \Codeception\Test\Unit
 
         $requestUri = $mockHandler->getLastRequest()->getUri();
 
-        $this->assertJsonStringEqualsJsonString(json_encode($props), $mockHandler->getLastRequest()->getBody()->getContents());
+        $this->assertJsonStringEqualsJsonString('{"id":"1","title":"My Updated Playlist"}', $mockHandler->getLastRequest()->getBody()->getContents());
         $this->assertEquals("https://my-publication.bbvms.com/sapi/playlist/$playlistId", strval($requestUri));
         $this->assertEquals("PUT", $mockHandler->getLastRequest()->getMethod());
+        $this->assertSame(["title" => "My Updated Playlist"], $props);
+    }
+
+    public function testUpdateSendsTheIdArgumentOverAnIdInTheProps()
+    {
+        $mockHandler = new \GuzzleHttp\Handler\MockHandler([
+            new GuzzleResponse(200)
+        ]);
+        $sdk = new Sdk("my-publication", new EmptyAuthenticator(), ['handler' => $mockHandler]);
+
+        $props = ["id" => "999", "title" => "Copied"];
+
+        $sdk->mediacliplist->updateAsync("1", $props)->wait();
+
+        $this->assertJsonStringEqualsJsonString('{"id":"1","title":"Copied"}', $mockHandler->getLastRequest()->getBody()->getContents());
+        $this->assertEquals("https://my-publication.bbvms.com/sapi/playlist/1", strval($mockHandler->getLastRequest()->getUri()));
+        $this->assertSame(["id" => "999", "title" => "Copied"], $props);
     }
 
     public function testDelete()

@@ -82,7 +82,10 @@ class Playlist extends Entity implements Listable, Gettable, Creatable, Updatabl
      *     extraSuggestQuery?: string,
      *     allowDatasource?: bool,
      *     limit?: int,
-     *     sort?: string
+     *     sort?: string,
+     *     listtype?: string,
+     *     items?: array<array{id: int|string, type: string}>,
+     *     cat?: string[]
      * } $props The properties of the Playlist to create.
      */
     public function createAsync(array $props): PromiseInterface
@@ -97,6 +100,9 @@ class Playlist extends Entity implements Listable, Gettable, Creatable, Updatabl
 
     /**
      * Update a Playlist by its ID and return a promise.
+     *
+     * SAPI does not keep every field that is left out: send at least listtype, status, cat and
+     * the contents (items or the query) with every update (see the README).
      *
      * @param int|string $id The ID of the Playlist.
      * @param array{
@@ -117,7 +123,10 @@ class Playlist extends Entity implements Listable, Gettable, Creatable, Updatabl
      *     extraSuggestQuery?: string,
      *     allowDatasource?: bool,
      *     limit?: int,
-     *     sort?: string
+     *     sort?: string,
+     *     listtype?: string,
+     *     items?: array<array{id: int|string, type: string}>,
+     *     cat?: string[]
      * } $props The properties of the Playlist to update.
      */
     public function updateAsync(int|string $id, array $props): PromiseInterface
@@ -126,7 +135,8 @@ class Playlist extends Entity implements Listable, Gettable, Creatable, Updatabl
             "PUT",
             "/sapi/playlist/$id"
         ), [
-            RequestOptions::JSON => $props
+            // SAPI creates a new playlist when the body has no id, whatever the URL says.
+            RequestOptions::JSON => ['id' => strval($id)] + $props
         ]);
     }
 
